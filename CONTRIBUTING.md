@@ -21,7 +21,7 @@ pnpm dev
 curl -G http://localhost:8787/v1/autocomplete --data-urlencode "q=しんじゅく"
 ```
 
-手元の設定は `worker/wrangler.dev.jsonc` です。索引は `https://data.queria.io/datasets/queria/places_search/` から HTTP の Range で読みます。data.queria.io の上限は IP アドレスごとに 1 分 300 回のファイルの読みです。手元ではジオコーダーを呼ばないので、住所の候補は返しません。
+手元の設定は、セルフホストと同じ `worker/wrangler.self-host.jsonc` です。索引は `https://data.queria.io/datasets/queria/places_search/` から HTTP の Range で読みます。data.queria.io の上限は IP アドレスごとに 1 分 300 回のファイルの読みです。手元ではジオコーダーを呼ばないので、住所の候補は返しません。
 
 ### デプロイ
 

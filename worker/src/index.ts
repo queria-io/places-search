@@ -19,7 +19,9 @@ export type Env = {
   DATASET: string;
   /** data.queria.io (Queria の data-gateway)。無ければふつうの fetch で読む */
   DATA_GATEWAY?: Fetcher;
-  /** API キーの照合と回数の上限 (src/keys.ts)。無ければ照合しない (テスト・手元) */
+  /** Queria の API トークン (任意、secret)。DATA_GATEWAY が無いとき (セルフホスト) に名乗り、data.queria.io の上限をトークンごとにする */
+  QUERIA_TOKEN?: string;
+  /** API キーの照合と回数の上限 (src/keys.ts)。無ければ照合しない (セルフホスト・テスト・手元) */
   KEYS?: KeyService;
   /** ジオコーダー (住所の候補を引く)。無ければ住所の候補を足さない */
   GEOCODER?: Fetcher;
@@ -57,12 +59,12 @@ export type Load = (
  * フッターと、中身の変わらないオブジェクト (行グループ・バージョンのファイル) は拠点のキャッシュに置く。
  * キーは置き場からのパスなので、置き場をキャッシュのキーに含める
  */
-const fromQueria: Load = ({ DATASET, DATA_GATEWAY: gateway }, waitUntil) =>
+const fromQueria: Load = ({ DATASET, DATA_GATEWAY: gateway, QUERIA_TOKEN: token }, waitUntil) =>
   loadTables(
     DATASET,
-    {
-      fetch: gateway ? (input, init) => gateway.fetch(input, init) : fetch,
-    },
+    gateway
+      ? { fetch: (input, init) => gateway.fetch(input, init) }
+      : { headers: token ? { Authorization: `Bearer ${token}` } : {} },
     cacheApiFooterCache(
       caches.default,
       `https://fdl.invalid/footer/${encodeURIComponent(DATASET)}/`,
